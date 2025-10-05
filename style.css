@@ -1,0 +1,200 @@
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #e0c3fc, #8ec5fc);
+  text-align: center;
+  padding: 20px;
+  color: #333;
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1 {
+  color: #3f51b5;
+  margin-bottom: 10px;
+  font-size: 2em;
+}
+
+h3 {
+  color: #3f51b5;
+  margin: 10px 0;
+}
+
+p {
+  color: #555;
+  font-size: 1.1em;
+}
+
+button {
+  background: #3f51b5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  margin: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.2s;
+  font-size: 1em;
+}
+
+button:hover {
+  background: #303f9f;
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+#detection-mode {
+  width: 320px;
+  padding: 10px;
+  margin: 10px auto;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1em;
+  font-family: 'Poppins', sans-serif;
+}
+
+#tensorflow-menu, #face-api-menu {
+  margin: 10px 0;
+}
+
+#camera-container {
+  position: relative;
+  width: 320px;
+  height: 240px;
+  margin: 20px auto;
+  border: 5px solid #ccc;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+#camera-container.active {
+  border-color: #ff4081;
+  box-shadow: 0 0 20px rgba(255, 64, 129, 0.5);
+}
+
+#camera-container.success {
+  border-color: #00cc66 !important;
+  box-shadow: 0 0 20px rgba(0, 204, 102, 0.5) !important;
+}
+
+video, canvas, img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+#scan-progress {
+  height: 10px;
+  border-radius: 5px;
+  background: #eee;
+}
+
+#scan-progress::-webkit-progress-bar {
+  background: #eee;
+  border-radius: 5px;
+}
+
+#scan-progress::-webkit-progress-value {
+  background: #3f51b5;
+  border-radius: 5px;
+}
+
+#result {
+  font-size: 1.3em;
+  margin-top: 10px;
+  font-weight: 600;
+  min-height: 2em;
+  color: #3f51b5;
+}
+
+#login-btn {
+  display: none;
+  background: #00cc66;
+}
+
+#login-btn:hover {
+  background: #00994f;
+}
+
+#stop-camera-btn {
+  background: #e91e63;
+}
+
+#stop-camera-btn:hover {
+  background: #c2185b;
+}
+
+#history {
+  background: white;
+  border-radius: 10px;
+  padding: 15px;
+  width: 320px;
+  margin: 20px auto;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#history h3 {
+  margin-top: 0;
+  color: #3f51b5;
+}
+
+#history ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+#history li {
+  padding: 5px;
+  border-bottom: 1px solid #eee;
+}
+
+#history li:last-child {
+  border-bottom: none;
+}
+
+#pagination {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+#admin-btn {
+  background: #ff9800;
+}
+
+#admin-btn:hover {
+  background: #f57c00;
+}
+
+@media (max-width: 400px) {
+  #camera-container, #history, #detection-mode {
+      width: 90%;
+  }
+  button {
+      width: 100%;
+      margin: 5px 0;
+  }
+  h1 {
+      font-size: 1.5em;
+  }
+  #result {
+      font-size: 1.1em;
+  }
+}

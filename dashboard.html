@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Login Wajah</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>🎉 Selamat Datang!</h1>
+    <p>Kamu berhasil login menggunakan wajahmu.</p>
+    <div id="history">
+        <h3>🧾 Riwayat Deteksi</h3>
+        <ul id="history-list"><li>Belum ada data</li></ul>
+        <div id="pagination">
+            <button id="prev-btn" class="disabled" onclick="prevPage()">⬅️ Sebelumnya</button>
+            <button id="next-btn" class="disabled" onclick="nextPage()">➡️ Selanjutnya</button>
+        </div>
+        <button onclick="clearHistory()" style="width:100%; margin-top:10px;">🧹 Bersihkan Riwayat</button>
+    </div>
+    <button onclick="logout()">Keluar</button>
+    <button onclick="window.location.href='admin-model-trainer.html'">🔧 Admin Trainer</button>
+    <script>
+        const HISTORY_PER_PAGE = 5;
+        let historyCurrentPage = 1;
+
+        if (localStorage.getItem("loginStatus") !== "true") {
+            alert("❌ Belum login!");
+            window.location.href = "index.html";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderHistory();
+        });
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem("detections") || "[]");
+            const start = (historyCurrentPage - 1) * HISTORY_PER_PAGE;
+            const pageItems = history.slice(start, start + HISTORY_PER_PAGE);
+            document.getElementById("history-list").innerHTML = pageItems.length > 0
+                ? pageItems.map(i => `<li>${i.time} - ${i.label} (${i.prob}%)</li>`).join("")
+                : "<li>Belum ada data</li>";
+            document.getElementById("prev-btn").classList.toggle("disabled", historyCurrentPage === 1);
+            document.getElementById("next-btn").classList.toggle("disabled", start + HISTORY_PER_PAGE >= history.length);
+        }
+
+        function nextPage() {
+            const history = JSON.parse(localStorage.getItem("detections") || "[]");
+            if (historyCurrentPage * HISTORY_PER_PAGE < history.length) {
+                historyCurrentPage++;
+                renderHistory();
+            }
+        }
+
+        function prevPage() {
+            if (historyCurrentPage > 1) {
+                historyCurrentPage--;
+                renderHistory();
+            }
+        }
+
+        function clearHistory() {
+            if (confirm("Yakin ingin menghapus semua riwayat?")) {
+                localStorage.removeItem("detections");
+                historyCurrentPage = 1;
+                renderHistory();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("loginStatus");
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>

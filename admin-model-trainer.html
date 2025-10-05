@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧑‍💻 Admin Model Trainer</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f0f8ff, #e0ebff);
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { color:#0044cc; }
+    input[type="text"]{ padding:10px; width:70%; border-radius:8px; border:1px solid #aaa; margin-bottom:10px; }
+    button{ background:#0044cc; color:white; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; transition:0.3s; }
+    button:hover{ background:#003399; }
+    #camera-container{ margin:20px auto; width:320px; height:240px; border:5px solid #ccc; border-radius:12px; overflow:hidden; transition:border 0.3s, box-shadow 0.3s; }
+    #camera-container.active{ border-color:#00cc66; box-shadow:0 0 15px #00cc66; }
+    video, img{ width:100%; height:100%; object-fit:cover; }
+    #result{ font-size:1.1em; margin-top:10px; }
+    #class-info{ margin-top:10px; background:white; border-radius:8px; padding:10px; text-align:left; display:inline-block; width:80%; }
+  </style>
+</head>
+<body>
+  <h1>🧠 Admin Model Trainer</h1>
+  <p>Masukkan URL model Teachable Machine baru:</p>
+
+  <input type="text" id="model-url" placeholder="https://teachablemachine.withgoogle.com/models/XXXXXX/"><br>
+  <button onclick="saveModelURL()">💾 Simpan Model</button>
+  <button onclick="loadModel()">🚀 Uji Model</button>
+  <button onclick="startCamera()">📷 Uji Kamera</button>
+  <button onclick="window.location.href='index.html'">Kembali ke Deteksi</button>
+  <button onclick="stopCamera()" style="display:none;" id="stop-camera-btn">🛑 Hentikan Kamera</button>
+
+  <div id="camera-container">
+    <video id="webcam" autoplay playsinline></video>
+    <img id="preview" style="display:none;">
+  </div>
+
+  <div id="result">Belum ada deteksi...</div>
+  <div id="class-info">Belum ada model dimuat.</div>
+
+  <script>
+    let model, webcamStream;
+    const modelUrlInput = document.getElementById("model-url");
+    const result = document.getElementById("result");
+    const info = document.getElementById("class-info");
+    const webcam = document.getElementById("webcam");
+    const preview = document.getElementById("preview");
+    const container = document.getElementById("camera-container");
+
+    // Muat URL model dari localStorage
+    window.onload = () => {
+      const saved = localStorage.getItem("teachableModelURL");
+      if(saved){
+        modelUrlInput.value = saved;
+        info.innerHTML = `<b>Model terakhir:</b> ${saved}`;
+      }
+    };
+
+    function saveModelURL(){
+      let url = modelUrlInput.value.trim();
+      if(!url.startsWith("https://teachablemachine.withgoogle.com/models/")){
+        alert("❌ URL tidak valid!");
+        return;
+      }
+      if(!url.endsWith("/")) url += "/";
+      localStorage.setItem("teachableModelURL", url);
+      alert("✅ Model URL disimpan! Halaman utama akan memakai model ini.");
+      info.innerHTML = `<b>Model aktif:</b> ${url}`;
+    }
+
+    async function loadModel(){
+      const url = modelUrlInput.value.trim() || localStorage.getItem("teachableModelURL");
+      if(!url) return alert("Masukkan URL model dulu!");
+      info.innerHTML = "⏳ Memuat model...";
+      try{
+        model = await tmImage.load(url + "model.json", url + "metadata.json");
+        info.innerHTML = `
+          ✅ <b>Model dimuat:</b> ${url}<br>
+          <b>Kelas:</b> ${model.getClassLabels().join(", ")}<br>
+          <b>Total kelas:</b> ${model.getClassLabels().length}
+        `;
+      } catch(e){
+        info.innerHTML = "❌ Gagal memuat model.";
+        console.error(e);
+      }
+    }
+
+    async function startCamera() {
+        preview.style.display = "none";
+        webcam.style.display = "block";
+        document.getElementById("stop-camera-btn").style.display = "inline-block";
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
+            webcam.srcObject = stream;
+            webcamStream = stream;
+            detectLoop();
+        } catch (e) {
+            alert("❌ Tidak bisa mengakses kamera!");
+            console.error(e);
+            document.getElementById("stop-camera-btn").style.display = "none";
+        }
+    }
+
+    function stopCamera() {
+        if (webcamStream) {
+            webcamStream.getTracks().forEach(track => track.stop());
+            webcamStream = null;
+        }
+        container.classList.remove("active");
+        webcam.style.display = "none";
+        preview.style.display = "none";
+        document.getElementById("stop-camera-btn").style.display = "none";
+    }
+
+    async function detectLoop(){
+      if(!model) await loadModel();
+      container.classList.add("active");
+      const loop = async () => {
+        if(!webcamStream) return;
+        const preds = await model.predict(webcam);
+        const best = preds.reduce((a,b)=> a.probability > b.probability ? a : b);
+        result.innerHTML = `📷 ${best.className} - ${(best.probability*100).toFixed(1)}%`;
+        requestAnimationFrame(loop);
+      };
+      loop();
+    }
+  </script>
+</body>
+</html>

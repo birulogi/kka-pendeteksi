@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Deteksi Emosi & Hewan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+<body>
+    <noscript>
+        <div style="text-align: center; color: red; padding: 20px;">
+            JavaScript diperlukan untuk menjalankan aplikasi ini. Silakan aktifkan JavaScript di browser Anda.
+        </div>
+    </noscript>
+
+    <h1>🤖 Deteksi Emosi Wajah & Hewan</h1>
+    <p id="loading-text">🔄 Memuat model AI...</p>
+
+    <div id="menu">
+        <h3>Pilih Mode Deteksi:</h3>
+        <select id="detection-mode" onchange="switchMode()">
+            <option value="tensorflow">Cek Berdasarkan TensorFlow (Manusia/Hewan)</option>
+            <option value="face-api">Cek Berdasarkan Face-API (Emosi)</option>
+        </select>
+        <div id="tensorflow-menu">
+            <button onclick="startCamera('tensorflow')">📸 Gunakan Kamera</button>
+            <button onclick="uploadImage('tensorflow')">🖼️ Upload Foto</button>
+            <button id="admin-btn" onclick="openAdmin()">🔧 Admin Trainer</button>
+        </div>
+        <div id="face-api-menu" style="display: none;">
+            <button onclick="startCamera('face-api')">📸 Gunakan Kamera</button>
+            <button onclick="uploadImage('face-api')">🖼️ Upload Foto</button>
+        </div>
+        <button onclick="stopAll()" style="display: none;" id="stop-camera-btn">🛑 Hentikan Kamera</button>
+    </div>
+
+    <div id="camera-container">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <img id="preview" style="display:none;" alt="Uploaded image preview" />
+    </div>
+
+    <progress id="scan-progress" value="0" max="100" style="display: none; width: 320px; margin: 10px auto;"></progress>
+    <div id="result">Belum ada deteksi...</div>
+    <button id="login-btn" onclick="login()" style="display: none;">Masuk dengan Wajah 👤</button>
+
+    <div id="history">
+        <h3>🧾 Riwayat Deteksi</h3>
+        <ul id="history-list"><li>Belum ada data</li></ul>
+        <div id="pagination">
+            <button id="prev-btn" class="disabled" onclick="prevPage()">⬅️ Sebelumnya</button>
+            <button id="next-btn" class="disabled" onclick="nextPage()">➡️ Selanjutnya</button>
+        </div>
+        <button onclick="clearHistory()" style="width:100%; margin-top:10px;">🧹 Bersihkan Riwayat</button>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
