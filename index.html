@@ -26,6 +26,14 @@
             <option value="tensorflow">Cek Berdasarkan TensorFlow (Manusia/Hewan)</option>
             <option value="face-api">Cek Berdasarkan Face-API (Emosi)</option>
         </select>
+
+        <!-- Pilih Kamera Depan / Belakang -->
+        <h4>Pilih Kamera:</h4>
+        <select id="camera-mode">
+            <option value="user">📱 Kamera Depan</option>
+            <option value="environment">📷 Kamera Belakang</option>
+        </select>
+
         <div id="tensorflow-menu">
             <button onclick="startCamera('tensorflow')">📸 Gunakan Kamera</button>
             <button onclick="uploadImage('tensorflow')">🖼️ Upload Foto</button>
@@ -58,6 +66,69 @@
         <button onclick="clearHistory()" style="width:100%; margin-top:10px;">🧹 Bersihkan Riwayat</button>
     </div>
 
-    <script src="main.js"></script>
+    <script>
+        let currentStream;
+
+        async function startCamera(mode) {
+            const facingMode = document.getElementById('camera-mode').value; // user/environment
+            const video = document.getElementById('webcam');
+            const stopBtn = document.getElementById('stop-camera-btn');
+
+            try {
+                // Hentikan kamera lama jika ada
+                if (currentStream) {
+                    currentStream.getTracks().forEach(track => track.stop());
+                }
+
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: facingMode },
+                    audio: false
+                });
+
+                currentStream = stream;
+                video.srcObject = stream;
+                stopBtn.style.display = 'inline-block';
+
+                document.getElementById('result').innerText = `🎥 Kamera ${facingMode === 'user' ? 'Depan' : 'Belakang'} aktif (${mode})`;
+            } catch (err) {
+                console.error(err);
+                alert("Gagal mengakses kamera. Pastikan izin kamera diberikan dan perangkat memiliki kamera yang dipilih.");
+            }
+        }
+
+        function stopAll() {
+            const video = document.getElementById('webcam');
+            const stopBtn = document.getElementById('stop-camera-btn');
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+            video.srcObject = null;
+            stopBtn.style.display = 'none';
+            document.getElementById('result').innerText = "🛑 Kamera dihentikan.";
+        }
+
+        function switchMode() {
+            const mode = document.getElementById("detection-mode").value;
+            document.getElementById("tensorflow-menu").style.display = mode === "tensorflow" ? "block" : "none";
+            document.getElementById("face-api-menu").style.display = mode === "face-api" ? "block" : "none";
+        }
+
+        function uploadImage(mode) {
+            alert("📤 Fitur upload gambar (" + mode + ") akan dijalankan di main.js");
+        }
+
+        function openAdmin() {
+            alert("🔧 Menu admin trainer terbuka.");
+        }
+
+        function login() {
+            alert("👤 Login dengan wajah dimulai.");
+        }
+
+        function clearHistory() {
+            document.getElementById("history-list").innerHTML = "<li>Belum ada data</li>";
+        }
+    </script>
 </body>
 </html>
